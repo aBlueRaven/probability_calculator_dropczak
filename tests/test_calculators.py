@@ -94,7 +94,7 @@ class ScenarioDiscoveryTests(unittest.TestCase):
 
         self.assertEqual(
             set(scenarios),
-            {"promising_future", "two_card_combo", "two_drops"},
+            {"nasus", "promising_future", "three_card_curve", "two_card_combo", "two_drops"},
         )
         self.assertEqual(errors, {})
         self.assertTrue(all(callable(plugin.render) for plugin in scenarios.values()))

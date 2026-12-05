@@ -44,6 +44,10 @@ in `src/core/`, and automated tests live in `tests/`.
 src/
 |-- core/
 |   `-- hypergeometric.py
+|-- three_card_curve/
+|   |-- calculator.py
+|   |-- __main__.py
+|   `-- streamlit_ui.py
 |-- two_drops/
 |   |-- __main__.py
 |   `-- streamlit_ui.py
@@ -85,6 +89,26 @@ python -m src.my_scenario
 
 ## Usage
 
+### Nasus scenario
+
+Select `nasus` in the web interface or run:
+
+```bash
+python -m src.nasus
+python -m src.nasus --empyrean_copies 3 --mulliganed 2
+```
+
+This scenario tracks a turn-1 two-drop, two legally sequenced turn-2 ramp
+spells, and optionally Empyrean in hand by turn 3. Defaults are 9 two-drops
+(including 3 crab), 3 each of fyc/lfs/ret, and 3 Empyrean in a 39-card deck.
+Mulligans use the existing extra-available-cards approximation.
+
+It reports both the ramp sequence probability and the joint probability of
+that sequence with Empyrean, plus the conditional Empyrean probability.
+Copy counts are adjustable. See [the full math and assumptions](src/nasus/MATH.md).
+
+### Basic card probabilities
+
 ```python
 from src.core import CardProbabilityCalculator
 
@@ -124,6 +148,27 @@ as the two-drop calculator.
 python -m src.two_card_combo
 python -m src.two_card_combo --card_a_copies 3 --card_b_copies 2 --mulliganed 2 --turn 3
 ```
+
+## A, B, and C by separate turns
+
+Select `three_card_curve` in the web interface to calculate the combined chance
+of having card A by turn 1, card B by turn 2, and card C by turn 3. Each card's
+copy count and deadline is adjustable, as are the deck size, opening hand size,
+and number of mulliganed cards. Deadlines may be equal or in any order.
+
+```bash
+python -m src.three_card_curve
+python -m src.three_card_curve --card_a_turn 1 --card_b_turn 3 --card_c_turn 4 --card_c_copies 2
+```
+
+`ThreeCardCurveCalculator` calculates the joint probability for three distinct
+cards drawn without replacement. Earlier draws count, including the opening
+hand, and each deadline includes that turn's draw (one card per turn). Turn 0
+means the opening hand. Defaults are a 39-card deck, three copies of each card,
+a four-card opening hand, and two mulligans. As in the A+B scenario, mulligans
+add extra cards seen before the turn draws; this models cards seen rather than
+a specific mulligan keep policy. The result requires all three deadlines to be
+met in the same game.
 
 Run the tests with:
 
